@@ -1,4 +1,8 @@
 import pandas as pd
+from pathlib import Path
+
+saida = Path(__file__).resolve().parent.parent / 'outputs'
+saida.mkdir(exist_ok=True)
 
 url= 'https://raw.githubusercontent.com/alura-cursos/Pandas/main/superstore_data.csv'
 
@@ -11,7 +15,7 @@ dados_selecao= pd.read_csv(url, usecols=[0,1,4])
 
 #print(dados_selecao)
 
-dados_selecao.to_csv('clientes_mercado.csv', index= False)
+dados_selecao.to_csv(saida / 'clientes_mercado.csv', index= False)
 
 #print(pd.read_csv('/home/gustavo/Documentos/python/clientes_mercado.csv'))
 
@@ -33,5 +37,5 @@ intervalo = pd.read_excel(url2, sheet_name='emissoes_percapita', usecols= 'A:D',
 
 #print(intervalo)
 
-percapita.to_excel('co2_percapita.xlsx', index= False)
+percapita.to_excel(saida / 'co2_percapita.xlsx', index= False)
                    

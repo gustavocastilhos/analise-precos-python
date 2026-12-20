@@ -1,8 +1,9 @@
 import pandas as pd
 
 import numpy as np
+from pathlib import Path
 
-dados = pd.read_json('/home/gustavo/Documentos/python/data/dados_hospedagem.json')
+dados = pd.read_json(Path(__file__).resolve().parent.parent / 'data' / 'dados_hospedagem.json')
 
 #print(dados.head())
 
@@ -48,7 +49,7 @@ dados['preco']= dados['preco'].astype(np.float64)
 
 #rint(dados.info())
 
-dados[['taxa_deposito','taxa_limpeza']] = dados[['taxa_deposito','taxa_limpeza']].applymap(lambda x: x.replace('$','').replace(',','').strip())
+dados[['taxa_deposito','taxa_limpeza']] = dados[['taxa_deposito','taxa_limpeza']].map(lambda x: x.replace('$','').replace(',','').strip())
 
 dados[['taxa_deposito','taxa_limpeza']] = dados[['taxa_deposito','taxa_limpeza']].astype(np.float64)
 

@@ -1,6 +1,9 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
+saida = Path(__file__).resolve().parent.parent / 'outputs'
+saida.mkdir(exist_ok=True)
 
 
 url = url = 'https://raw.githubusercontent.com/alura-cursos/pandas-conhecendo-a-biblioteca/main/base-de-dados/aluguel.csv'
@@ -60,9 +63,9 @@ valorOrdem.plot(kind='barh', figsize=(14, 10), color =  'purple')
 (df.Tipo.value_counts()) #contando a quantidade de cada imovel
 (df.Tipo.value_counts( normalize= True)) #contando em porcentagem
 (df.Tipo.value_counts( normalize= True).to_frame()) #melhorando vizualização
-(df.Tipo.value_counts(normalize= True).to_frame().sort_values('Tipo')) #oradenando do menor pro maior
+(df.Tipo.value_counts(normalize= True).to_frame().sort_index())
 
-dfPercentual = (df.Tipo.value_counts(normalize= True).to_frame().sort_values(by='Tipo'))
+dfPercentual = (df.Tipo.value_counts(normalize= True).to_frame().sort_index())
  
 
 dfPercentual.plot(kind='bar', figsize=(14, 10), color ='green', edgecolor='black',
@@ -126,7 +129,7 @@ df2=df[selecao]
 
 #print(pd.read_csv('dados_apartamento.csv'))#verificando arquivo ;;; unnamed encontrado
 
-df.to_csv('dados_apartamento.csv', index= False, sep=';') #arrumando arquivo + separando ele em ;
+df.to_csv(saida / 'dados_apartamento.csv', index= False, sep=';') #arrumando arquivo + separando ele em ;
 
 #print(pd.read_csv('dados_apartamento.csv' , sep=';'))
 dados['Valor_por_mes']= dados['Valor'] + dados['Condominio']
@@ -149,6 +152,6 @@ dados['Possui_Suite'] = dados['Suites'].apply(lambda x: 'Sim' if x > 0 else 'Nã
 
 #print(dados.head())
 
-dados.to_csv('dados_completos.csv', index= False, sep=';')
+dados.to_csv(saida / 'dados_completos.csv', index= False, sep=';')
 
 #print(pd.read_csv('dados_completos.csv', sep=';'))
