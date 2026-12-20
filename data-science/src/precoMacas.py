@@ -17,14 +17,26 @@ PASTA_SAIDA = PROJETO / "outputs" / "macas"
 def carregar_precos(caminho=ARQUIVO_DADOS):
     """Lê a série temporal e interpola valores internos ausentes de Kaliningrad."""
     precos = pd.read_csv(caminho, index_col=0).T
+    if precos.empty:
+        raise ValueError("A base de preços está vazia.")
+    if precos.columns.has_duplicates:
+        raise ValueError("Há cidades duplicadas na base de preços.")
+    cidades_ausentes = {"Moscow", "Kaliningrad"} - set(precos.columns)
+    if cidades_ausentes:
+        raise ValueError(f"Cidades obrigatórias ausentes: {', '.join(sorted(cidades_ausentes))}")
     precos.index = pd.to_datetime(precos.index, format="%m.%Y")
     precos.index.name = "Data"
     precos = precos.apply(pd.to_numeric)
     if not precos.index.is_monotonic_increasing or precos.index.has_duplicates:
         raise ValueError("As datas devem estar em ordem crescente e sem duplicatas.")
+    meses_esperados = pd.date_range(precos.index[0], precos.index[-1], freq="MS")
+    if not precos.index.equals(meses_esperados):
+        raise ValueError("A série deve conter todos os meses entre a primeira e a última data.")
     precos["Kaliningrad"] = precos["Kaliningrad"].interpolate(limit_area="inside")
     if precos.isna().any().any():
         raise ValueError("Ainda existem preços ausentes após a interpolação.")
+    if not np.isfinite(precos.to_numpy()).all() or (precos <= 0).any().any():
+        raise ValueError("Os preços devem ser finitos e positivos.")
     return precos
 
 

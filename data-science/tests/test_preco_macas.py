@@ -29,6 +29,43 @@ class AnaliseMacasTest(unittest.TestCase):
         self.assertEqual(precos.index[-1], pd.Timestamp("2020-03-01"))
         self.assertAlmostEqual(precos.loc["2013-05-01", "Kaliningrad"], (46.75 + 51.59) / 2)
 
+    def test_rejeita_mes_ausente(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "macas.csv"
+            caminho.write_text(
+                ",1.2013,3.2013\nMoscow,10,12\nKaliningrad,20,22\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "todos os meses"):
+                carregar_precos(caminho)
+
+    def test_rejeita_data_duplicada(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "macas.csv"
+            caminho.write_text(
+                ",1.2013,1.2013\nMoscow,10,12\nKaliningrad,20,22\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                carregar_precos(caminho)
+
+    def test_rejeita_preco_invalido(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "macas.csv"
+            caminho.write_text(
+                ",1.2013,2.2013\nMoscow,0,12\nKaliningrad,20,22\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "finitos e positivos"):
+                carregar_precos(caminho)
+
+    def test_rejeita_cidade_obrigatoria_ausente(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "macas.csv"
+            caminho.write_text(",1.2013,2.2013\nMoscow,10,12\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Cidades obrigatórias ausentes"):
+                carregar_precos(caminho)
+
     def test_tendencia_linear(self):
         serie = pd.Series([3.0, 5.0, 7.0, 9.0])
         tendencia, inclinacao = calcular_tendencia(serie)

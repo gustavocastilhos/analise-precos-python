@@ -145,6 +145,11 @@ ENV/
 env.bak/
 venv.bak/
 
+# Resultados tabulares reproduzíveis da análise de imóveis
+outputs/imoveis/dados_apartamento.csv
+outputs/imoveis/dados_completos.csv
+outputs/imoveis/resumo_bairros.csv
+
 # Spyder project settings
 .spyderproject
 .spyproject
